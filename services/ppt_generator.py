@@ -84,12 +84,38 @@ def _parse_json_payload(raw):
 def _build_image_prompt(prompt_seed):
     seed = _clean_text(prompt_seed)
     suffix = (
-        "Abstract cinematic background, soft gradients, subtle tech motifs, clean modern "
-        "composition, minimal detail. No text, no letters, no logos, no watermarks."
+        "Create a clean presentation background that visually reflects the topic using subtle "
+        "symbolic elements, abstract shapes, and context cues. Modern, cinematic, not busy. "
+        "No text, no letters, no logos, no watermarks."
     )
     if seed:
         return f"{seed}. {suffix}"
     return suffix
+
+
+def _extract_keywords(text, max_items=5):
+    stopwords = {
+        "the", "and", "for", "with", "from", "that", "this", "into", "over", "under", "about",
+        "your", "their", "there", "these", "those", "also", "when", "where", "what", "which",
+        "who", "why", "how", "was", "were", "are", "is", "be", "been", "being", "a", "an", "to",
+        "of", "in", "on", "at", "by", "or", "as", "it", "its", "we", "our", "you", "they",
+        "los", "las", "una", "uno", "unos", "unas", "para", "por", "con", "sin", "del", "al",
+        "que", "como", "cuando", "donde", "desde", "hasta", "sobre", "entre", "esto", "esta",
+        "este", "estos", "estas", "son", "sea", "ser", "fue", "eran", "es", "de", "la", "el",
+        "y", "o", "en", "un", "una", "sus", "su", "se", "lo", "le", "les", "mas", "menos",
+    }
+    words = re.findall(r"[A-Za-z]+", text.lower())
+    keywords = []
+    seen = set()
+    for word in words:
+        if len(word) < 4 or word in stopwords:
+            continue
+        if word not in seen:
+            seen.add(word)
+            keywords.append(word)
+        if len(keywords) >= max_items:
+            break
+    return keywords
 
 
 def _get_client():
@@ -103,7 +129,8 @@ def generate_slide_content(client, paragraph):
     instruction = (
         "Return JSON only with keys: title, bullets, image_prompt. "
         "Constraints: title <= 8 words; bullets is 4-6 items, each <= 12 words; "
-        "image_prompt is 1 sentence describing a clean presentation background. "
+        "image_prompt is 1 sentence describing a topic-specific presentation background. "
+        "Include 3-5 concrete visual motifs tied to the topic. "
         "The image_prompt must avoid text, letters, logos, or watermarks."
     )
     response = client.chat.completions.create(
@@ -134,6 +161,10 @@ def generate_slide_content(client, paragraph):
     bullets = [_trim_words(_clean_text(item), 12) for item in bullets if _clean_text(item)]
     bullets = _fallback_bullets(paragraph) if len(bullets) < 4 else bullets[:6]
 
+    keywords = _extract_keywords(paragraph)
+    if keywords:
+        topic_hint = "Key concepts: " + ", ".join(keywords) + "."
+        image_prompt = f"{image_prompt}. {topic_hint}" if image_prompt else topic_hint
     image_prompt = _build_image_prompt(image_prompt or paragraph)
     return title, bullets, image_prompt
 
