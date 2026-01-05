@@ -228,7 +228,8 @@ def add_slide(prs, title, bullets, image_bytes):
 
 
 def generate_pptx(text, output_path, progress_cb=None):
-    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+    normalized = text.replace("\r\n", "\n")
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", normalized) if p.strip()]
     if not paragraphs:
         raise GenerationError("No valid paragraphs found.")
 
