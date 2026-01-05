@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="done">
+  <div class="success">Deck ready</div>
+  <p>Your presentation is ready to download.</p>
+  <div class="summary">
+    <div>Slides: {{ slide_count }}</div>
+    <div>Generation time: {{ '%.1f'|format(duration_ms / 1000) }}s</div>
+  </div>
+  <div class="actions">
+    <a class="primary" href="{{ url_for('download', job_id=job_id) }}">Download PPTX</a>
+    <a class="secondary" href="{{ url_for('index') }}">Generate another</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="status" data-job-id="{{ job_id }}">
+  <div class="loader"></div>
+  <h2>Generating your deck</h2>
+  <p class="status-message">Starting...</p>
+  <div class="progress">
+    <div class="progress-bar"></div>
+  </div>
+  <p class="status-rotation">Preparing slides...</p>
+</section>
+<script src="{{ url_for('static', filename='status.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Generate decks in minutes</h1>
+    <p>Paste your notes or upload a text file and get a ready-to-present PPTX.</p>
+  </div>
+  <form class="card" action="{{ url_for('generate') }}" method="post" enctype="multipart/form-data">
+    <label class="field">
+      <span>Paste text</span>
+      <textarea name="text" rows="10" placeholder="Paste content here. Use blank lines to separate slides."></textarea>
+    </label>
+    <label class="field file-field">
+      <span>Or upload .txt / .md</span>
+      <input type="file" name="file" accept=".txt,.md">
+    </label>
+    <button class="primary" type="submit">Generate deck</button>
+    <p class="note">We split slides on blank lines (\n\n). Max 12k characters.</p>
+  </form>
+</section>
+{% endblock %}

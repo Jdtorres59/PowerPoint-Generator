@@ -1,0 +1,10 @@
+__pycache__/
+*.pptx
+*.pptx~
+.DS_Store
+.env
+config.py
+app.db
+generated/
+venv/
+.tmp/
